@@ -3,6 +3,7 @@ import { isRegion } from "@/lib/regions";
 import { Hero } from "@/components/sections/Hero";
 import { Clients } from "@/components/sections/Clients";
 import { WorkInMotion } from "@/components/sections/WorkInMotion";
+import { DayOne } from "@/components/sections/DayOne";
 import { ConnectedWorkforce } from "@/components/sections/ConnectedWorkforce";
 import { FieldOps } from "@/components/sections/FieldOps";
 import { MobileExperience } from "@/components/sections/MobileExperience";
@@ -25,6 +26,7 @@ export default async function Home({ params }: PageProps<"/[region]">) {
       <Hero region={region} />
       <Clients />
       <WorkInMotion region={region} />
+      <DayOne region={region} />
       <ConnectedWorkforce region={region} />
       <FieldOps region={region} />
       <MobileExperience region={region} />
