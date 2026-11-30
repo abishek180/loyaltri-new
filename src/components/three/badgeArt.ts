@@ -2,7 +2,7 @@ import { regionConfig, type Region } from "@/lib/regions";
 
 /*
  * Draws the Loyaltri employee badge (front + back) and the lanyard strap on
- * canvases using the site's own font, and returns them as data URLs for <Lanyard />.
+ * canvases using the site's own font, and returns the canvases for <Lanyard />.
  * Face size matches the component's portrait card (1.6 x 2.25) at 1024 px wide.
  */
 
@@ -192,7 +192,7 @@ function front(region: Region, font: string) {
     ctx.fillRect(x, 1206, w, 126);
     x += w + 4 + Math.floor(rand() * 7);
   }
-  return c.toDataURL("image/png");
+  return c;
 }
 
 function back(region: Region, font: string) {
@@ -285,7 +285,7 @@ function back(region: Region, font: string) {
   ctx.fillStyle = "#B9A9FF";
   ctx.font = `600 28px ${font}`;
   ctx.fillText("Powered by Loyaltri", W / 2, 1300);
-  return c.toDataURL("image/png");
+  return c;
 }
 
 function strap(font: string) {
@@ -314,9 +314,34 @@ function strap(font: string) {
     ctx.fill();
     x += 30;
   }
-  return c.toDataURL("image/png");
+  return c;
 }
 
-export function makeBadgeArt(region: Region, font: string) {
-  return { front: front(region, font), back: back(region, font), strap: strap(font) };
+export interface BadgeArt {
+  front: HTMLCanvasElement;
+  back: HTMLCanvasElement;
+  strap: HTMLCanvasElement;
+}
+
+/** Wait for an idle moment (or at most `timeout` ms) so drawing never lands mid-scroll frame. */
+function idle(timeout = 500) {
+  return new Promise<void>((resolve) => {
+    const w = window as Window & { requestIdleCallback?: (cb: () => void, o?: { timeout: number }) => number };
+    if (w.requestIdleCallback) w.requestIdleCallback(() => resolve(), { timeout });
+    else setTimeout(resolve, 16);
+  });
+}
+
+/**
+ * Paints the three textures in separate idle slices and returns the canvases themselves
+ * (no PNG encode/decode round trip). <Lanyard /> accepts canvases as image sources.
+ */
+export async function makeBadgeArt(region: Region, font: string): Promise<BadgeArt> {
+  await idle();
+  const f = front(region, font);
+  await idle();
+  const b = back(region, font);
+  await idle();
+  const s = strap(font);
+  return { front: f, back: b, strap: s };
 }

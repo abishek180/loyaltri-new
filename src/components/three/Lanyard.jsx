@@ -21,7 +21,7 @@ const RING_RADIUS = 0.095;
 const RING_TUBE = 0.0135;
 const EYELET_RADIUS = 0.036;
 const CLAMP_BODY = 0.15;
-const FACE_WIDTH = 1024;
+const FACE_WIDTH = 768; // card is < 600 device px wide on screen; smaller upload + mipmaps
 
 const FINISHES = {
   glossy: { roughness: 0.42, metalness: 0, clearcoat: 1, clearcoatRoughness: 0.06, foil: 0, anisotropy: 0 },
@@ -198,6 +198,8 @@ const traceRoundedRect = (path, x, y, width, height, radius) => {
 
 const loadImage = (cache, url) => {
   if (!url) return Promise.resolve(null);
+  // Canvases / ImageBitmaps can be drawn directly: skips a PNG encode + decode round trip.
+  if (typeof url !== 'string') return Promise.resolve(url);
   const cached = cache.get(url);
   if (cached) return cached;
   const promise = new Promise(resolve => {
@@ -699,6 +701,7 @@ const stepSimulation = (sim, dt, physics, time) => {
   sim.calm = energy < 2e-4 ? sim.calm + dt : 0;
 };
 
+/** @type {(props: Record<string, any> & { onReady?: () => void; style?: import("react").CSSProperties; className?: string }) => import("react").ReactElement} */
 const Lanyard = ({
   frontImage,
   backImage,
@@ -721,11 +724,16 @@ const Lanyard = ({
   interactive = true,
   intro = true,
   className = '',
-  style
+  style = undefined,
+  onReady = undefined
 }) => {
   const containerRef = useRef(null);
   const settingsRef = useRef(null);
   const applyRef = useRef(null);
+  const onReadyRef = useRef(onReady);
+  useEffect(() => {
+    onReadyRef.current = onReady;
+  }, [onReady]);
 
   // Latest props for the imperative render loop (read in effects and event handlers only).
   // eslint-disable-next-line react-hooks/refs
@@ -1094,11 +1102,20 @@ const Lanyard = ({
       clampGroup.position.copy(hang);
     };
 
+    // Shaders compile in the background (KHR_parallel_shader_compile where available);
+    // nothing is drawn until they are ready, so compilation never blocks a scroll frame.
+    let compiled = false;
+    let announced = false;
     const render = () => {
+      if (!compiled) return;
       cardGroup.position.copy(sim.body.position);
       cardGroup.quaternion.copy(sim.body.quaternion);
       updateBand();
       renderer.render(scene, camera);
+      if (!announced) {
+        announced = true;
+        onReadyRef.current?.();
+      }
     };
 
     const physics = () => {
@@ -1147,7 +1164,7 @@ const Lanyard = ({
     };
 
     const start = () => {
-      if (raf || !visible || !alive) return;
+      if (raf || !visible || !alive || !compiled) return;
       sim.calm = 0;
       last = performance.now();
       raf = requestAnimationFrame(tick);
@@ -1246,7 +1263,7 @@ const Lanyard = ({
     const resize = () => {
       view.width = Math.max(1, container.clientWidth);
       view.height = Math.max(1, container.clientHeight);
-      renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+      renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.5));
       renderer.setSize(view.width, view.height, false);
       apply();
       render();
@@ -1266,6 +1283,19 @@ const Lanyard = ({
 
     applyRef.current = apply;
     resize();
+
+    const finishCompile = () => {
+      if (!alive) return;
+      compiled = true;
+      last = performance.now();
+      render();
+      start();
+    };
+    if (typeof renderer.compileAsync === 'function') {
+      renderer.compileAsync(scene, camera).then(finishCompile, finishCompile);
+    } else {
+      finishCompile();
+    }
 
     return () => {
       alive = false;

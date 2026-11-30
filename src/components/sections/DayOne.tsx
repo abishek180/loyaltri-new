@@ -6,30 +6,45 @@ import { useEffect, useState } from "react";
 import { useInView } from "@/components/three/useInView";
 import { Eyebrow, Muted, useReveal } from "@/components/ui/primitives";
 import { Icon, type IconName } from "@/components/ui/icons";
-import { makeBadgeArt } from "@/components/three/badgeArt";
+import { makeBadgeArt, type BadgeArt } from "@/components/three/badgeArt";
 import { regionConfig, type Region } from "@/lib/regions";
 
-const Lanyard = dynamic(() => import("@/components/three/Lanyard"), { ssr: false });
-
-type Art = ReturnType<typeof makeBadgeArt>;
+const loadLanyard = () => import("@/components/three/Lanyard");
+const Lanyard = dynamic(loadLanyard, { ssr: false });
 
 export function DayOne({ region }: { region: Region }) {
   const wrap = useReveal<HTMLElement>();
-  const { ref: stageRef, near } = useInView<HTMLDivElement>("900px");
-  const [art, setArt] = useState<Art | null>(null);
+  const { ref: stageRef, near } = useInView<HTMLDivElement>("1600px");
+  const [idleReady, setIdleReady] = useState(false);
+  const [art, setArt] = useState<BadgeArt | null>(null);
+  const [cardReady, setCardReady] = useState(false);
   const r = regionConfig[region];
 
-  // Paint the badge with the site's own font once it has loaded.
+  // Prepare while the browser is idle after load (code + artwork), so nothing heavy
+  // happens when the visitor scrolls in. Scrolling close also triggers it.
   useEffect(() => {
-    if (!near) return;
+    const w = window as Window & { requestIdleCallback?: (cb: () => void, o?: { timeout: number }) => number };
+    const go = () => {
+      void loadLanyard();
+      setIdleReady(true);
+    };
+    if (w.requestIdleCallback) w.requestIdleCallback(go, { timeout: 4000 });
+    else setTimeout(go, 3000);
+  }, []);
+
+  const prepare = idleReady || near;
+
+  // Paint the badge with the site's own font, in idle slices.
+  useEffect(() => {
+    if (!prepare) return;
     let alive = true;
-    document.fonts.ready.then(() => {
-      if (alive) setArt(makeBadgeArt(region, getComputedStyle(document.body).fontFamily));
-    });
+    document.fonts.ready
+      .then(() => makeBadgeArt(region, getComputedStyle(document.body).fontFamily))
+      .then((a) => alive && setArt(a));
     return () => {
       alive = false;
     };
-  }, [near, region]);
+  }, [prepare, region]);
 
   const steps: [string, string, string][] = [
     ["Offer signed on the phone", "Mon · 09:12", "No printing, no scanning"],
@@ -63,7 +78,8 @@ export function DayOne({ region }: { region: Region }) {
 
       {/* 3D lanyard: full-bleed on desktop so the card can swing freely */}
       <div ref={stageRef} className="relative h-[78vh] min-h-[560px] lg:absolute lg:inset-0 lg:h-auto">
-        {near && art && (
+        <div className={`h-full w-full transition-opacity duration-700 ${cardReady ? "opacity-100" : "opacity-0"}`}>
+        {prepare && art && (
           <Lanyard
             frontImage={art.front}
             backImage={art.back}
@@ -85,9 +101,10 @@ export function DayOne({ region }: { region: Region }) {
             breeze={0.35}
             interactive
             intro
-            style={undefined}
+            onReady={() => setCardReady(true)}
           />
         )}
+        </div>
         <div className="pointer-events-none absolute bottom-6 left-1/2 flex -translate-x-1/2 items-center gap-2 rounded-full border border-white/12 bg-white/[0.06] px-4 py-2 text-sm text-white/70 lg:bottom-10">
           <span className="h-1.5 w-1.5 animate-pulse rounded-full bg-brand-400" />
           Drag the card · tap to flip
