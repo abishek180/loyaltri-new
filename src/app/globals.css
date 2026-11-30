@@ -50,6 +50,31 @@ body {
   color: #fff;
 }
 
+/* Tailwind v4 no longer gives buttons a pointer cursor; restore it for everything interactive.
+   In the base layer so utilities such as cursor-default can still override it. */
+@layer base {
+a[href],
+button:not(:disabled),
+[role="button"],
+[role="tab"],
+[role="switch"],
+[role="option"],
+[role="checkbox"],
+summary,
+label[for],
+select,
+input[type="checkbox"],
+input[type="radio"],
+input[type="range"] {
+  cursor: pointer;
+}
+
+button:disabled,
+[aria-disabled="true"] {
+  cursor: not-allowed;
+}
+}
+
 :focus-visible {
   outline: 2px solid var(--color-brand);
   outline-offset: 3px;

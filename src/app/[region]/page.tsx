@@ -29,9 +29,9 @@ export default async function Home({ params }: PageProps<"/[region]">) {
       <FieldOps region={region} />
       <MobileExperience region={region} />
       <ProductBento region={region} />
+      <RegionReach region={region} />
       <AISection region={region} />
       <Toolkit region={region} />
-      <RegionReach region={region} />
       <Stories />
       <DemoCTA region={region} />
     </>
