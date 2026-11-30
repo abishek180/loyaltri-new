@@ -205,12 +205,12 @@ export function AICompanion() {
 
       <div
         ref={panelRef}
-        className="ai-border absolute top-3 left-1/2 flex max-h-[calc(100dvh-24px)] w-[min(920px,calc(100vw-24px))] -translate-x-1/2 flex-col overflow-hidden rounded-[28px] bg-ink text-white/80 shadow-[0_40px_120px_-20px_rgba(105,75,253,0.45)] sm:top-6"
+        className="ai-border ai-border-live absolute top-3 left-1/2 flex max-h-[calc(100dvh-24px)] w-[min(920px,calc(100vw-24px))] -translate-x-1/2 flex-col overflow-hidden rounded-[28px] bg-ink text-white/80 shadow-[0_40px_120px_-20px_rgba(105,75,253,0.45)] sm:top-6"
         style={{ transformOrigin: "50% 0%" }}
       >
         {/* aurora */}
         <div className="pointer-events-none absolute -top-40 left-1/2 h-80 w-[120%] -translate-x-1/2 opacity-40 blur-3xl">
-          <div className="ai-orb h-full w-full rounded-full" />
+          <div className="ai-orb-static h-full w-full rounded-full" />
         </div>
 
         <header className="relative flex items-center justify-between gap-3 px-5 pt-5 pb-3 sm:px-7">
@@ -291,7 +291,7 @@ export function AICompanion() {
         </div>
 
         <form onSubmit={submit} className="relative border-t border-white/10 p-3 sm:p-4">
-          <div className="ai-border flex items-end gap-2 rounded-2xl bg-ink-2 p-2 pl-4">
+          <div className="ai-border ai-border-live flex items-end gap-2 rounded-2xl bg-ink-2 p-2 pl-4">
             <label htmlFor="ai-input" className="sr-only">
               Ask Loyaltri
             </label>

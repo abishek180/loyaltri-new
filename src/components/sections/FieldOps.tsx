@@ -219,8 +219,9 @@ export function FieldOps({ region }: { region: Region }) {
                         {k < done[i] && <path d="M-4 0 l3 3 l5 -6" stroke="#fff" strokeWidth="2.2" fill="none" strokeLinecap="round" />}
                       </g>
                     ))}
-                    <g data-agent={i} filter="url(#pin-shadow)">
-                      <circle r="30" fill={rt.color} fillOpacity=".16" className="ping-soft" style={{ transformBox: "fill-box", transformOrigin: "center" }} />
+                    <g data-agent={i}>
+                      <circle r="28" fill={rt.color} fillOpacity=".14" />
+                      <circle r="18" cy="4" fill="#0E0C1F" fillOpacity=".18" />
                       <circle r="17" fill={rt.color} stroke="#fff" strokeWidth="4" />
                       <text textAnchor="middle" dy="4.5" fontSize="12" fontWeight="700" fill="#fff">
                         {agents[i].name

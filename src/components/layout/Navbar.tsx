@@ -114,8 +114,8 @@ export function Navbar({ region }: { region: Region }) {
       <div
         className={`mx-auto flex h-[68px] items-center justify-between gap-4 transition-all duration-500 ease-[cubic-bezier(.16,1,.3,1)] ${
           scrolled
-            ? `w-[calc(100%-2*var(--gutter))] rounded-[18px] border pr-2 pl-5 shadow-[0_10px_40px_-15px_rgba(7,19,21,.25)] backdrop-blur-xl ${
-                dark ? "border-white/10 bg-ink/70 text-white [&_.bg-ink.h-px]:bg-white" : "border-ink/8 bg-paper/80"
+            ? `w-[calc(100%-2*var(--gutter))] rounded-[18px] border pr-2 pl-5 shadow-[0_10px_40px_-15px_rgba(14,12,31,.25)] backdrop-blur-md ${
+                dark ? "border-white/10 bg-ink/85 text-white [&_.bg-ink.h-px]:bg-white" : "border-ink/8 bg-paper/90"
               }`
             : `w-full px-gutter ${solid ? "bg-paper" : ""}`
         }`}

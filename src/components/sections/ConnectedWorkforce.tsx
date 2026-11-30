@@ -8,7 +8,8 @@ import { Eyebrow, Muted, useReveal } from "@/components/ui/primitives";
 import { Icon, type IconName } from "@/components/ui/icons";
 import { regionConfig, type Region } from "@/lib/regions";
 
-const HRKeys = dynamic(() => import("@/components/three/HRKeys"), { ssr: false });
+const loadHRKeys = () => import("@/components/three/HRKeys");
+const HRKeys = dynamic(loadHRKeys, { ssr: false });
 
 type Effect = [IconName, string, string];
 
@@ -129,12 +130,22 @@ const DEMO = ["leave", "payroll", "checkin", "claim", "hire", "ask"];
 
 export function ConnectedWorkforce({ region }: { region: Region }) {
   const wrap = useReveal<HTMLElement>();
-  const { ref: sceneRef, near, visible } = useInView<HTMLDivElement>("500px");
+  const { ref: sceneRef, near, visible } = useInView<HTMLDivElement>("1400px");
   const [pressed, setPressed] = useState<string | null>(null);
+  const [keysReady, setKeysReady] = useState(false);
   const [current, setCurrent] = useState("leave");
   const [cursors, setCursors] = useState(["leave", "payroll", "checkin"]);
   const manual = useRef(0);
   const listRef = useRef<HTMLUListElement>(null);
+
+  // Fetch the 3D bundle while the browser is idle, so the keys are ready before you scroll to them.
+  useEffect(() => {
+    const w = window as Window & { requestIdleCallback?: (cb: () => void, o?: { timeout: number }) => number };
+    const start = () => void loadHRKeys();
+    // timeout: continuous animations (the hero ribbon) can otherwise starve the idle callback
+    if (w.requestIdleCallback) w.requestIdleCallback(start, { timeout: 2500 });
+    else setTimeout(start, 1500);
+  }, []);
 
   const press = useCallback((id: string, fromUser = false) => {
     if (fromUser) manual.current = Date.now();
@@ -205,8 +216,12 @@ export function ConnectedWorkforce({ region }: { region: Region }) {
             </div>
           </div>
 
-          <div ref={sceneRef} className="relative h-[46vh] min-h-[360px] lg:h-[640px]">
-            {near && <HRKeys active={visible} pressed={pressed} onPress={(id) => press(id, true)} cursors={cursors} />}
+          <div
+            ref={sceneRef}
+            data-keys-ready={keysReady || undefined}
+            className={`relative h-[46vh] min-h-[360px] transition-[opacity,transform] duration-700 ease-out lg:h-[640px] ${keysReady ? "opacity-100" : "translate-y-4 opacity-0"}`}
+          >
+            {near && <HRKeys active={visible} pressed={pressed} onPress={(id) => press(id, true)} cursors={cursors} onReady={() => setKeysReady(true)} />}
           </div>
         </div>
       </div>

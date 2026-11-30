@@ -145,9 +145,22 @@ button:disabled,
   }
 }
 
+/* Orbs rotate with transform (compositor-only) instead of animating the gradient angle,
+   which would repaint every frame. */
+@keyframes ai-rotate {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
 .ai-orb {
-  background: conic-gradient(from var(--ai-angle), var(--ai-spectrum));
-  animation: ai-spin 4s linear infinite;
+  background: conic-gradient(from 0deg, var(--ai-spectrum));
+  animation: ai-rotate 4s linear infinite;
+  will-change: transform;
+}
+
+.ai-orb-static {
+  background: conic-gradient(from 0deg, var(--ai-spectrum));
 }
 
 /* Viewport-edge glow while the companion is open */
@@ -198,7 +211,8 @@ button:disabled,
   padding: 1.5px;
   border-radius: inherit;
   background: conic-gradient(from var(--ai-angle), var(--ai-spectrum));
-  animation: ai-spin 5s linear infinite;
+  /* Animating the angle repaints, so borders only move when someone interacts with them. */
+  animation: ai-spin 5s linear infinite paused;
   -webkit-mask:
     linear-gradient(#000 0 0) content-box exclude,
     linear-gradient(#000 0 0);
@@ -206,6 +220,13 @@ button:disabled,
     linear-gradient(#000 0 0) content-box exclude,
     linear-gradient(#000 0 0);
   z-index: -1;
+}
+
+.ai-border:hover::before,
+.ai-border:focus-visible::before,
+.ai-border:focus-within::before,
+.ai-border-live::before {
+  animation-play-state: running;
 }
 
 .ai-text {

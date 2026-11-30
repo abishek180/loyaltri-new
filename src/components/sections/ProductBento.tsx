@@ -33,7 +33,7 @@ function Card({
     <Link
       href={`/${region}/products/${slug}`}
       data-reveal
-      className={`group relative flex flex-col overflow-hidden rounded-[clamp(22px,2.2vw,34px)] p-6 transition-transform duration-500 ease-[cubic-bezier(.16,1,.3,1)] hover:-translate-y-1 lg:p-8 ${tones[tone]} ${className}`}
+      className={`group relative flex flex-col overflow-hidden rounded-[clamp(16px,1.4vw,22px)] p-6 transition-transform duration-500 ease-[cubic-bezier(.16,1,.3,1)] hover:-translate-y-1 lg:p-8 ${tones[tone]} ${className}`}
     >
       <div className="relative z-10 flex items-start justify-between gap-4">
         <div>
@@ -89,7 +89,7 @@ export function ProductBento({ region }: { region: Region }) {
       <div className="mt-14 grid gap-3 px-[calc(var(--gutter)/2)] md:grid-cols-6 lg:grid-cols-12 lg:grid-rows-[auto_auto]">
         {/* Core HR */}
         <Card slug="core-hr" region={region} className="md:col-span-6 lg:col-span-5 lg:row-span-2">
-          <div className="mt-8 flex flex-1 flex-col rounded-3xl bg-paper p-5">
+          <div className="mt-8 flex flex-1 flex-col rounded-2xl bg-paper p-5">
             <div className="flex items-center gap-4">
               <Avatar name={a} className="h-14 w-14 text-base" />
               <div>
@@ -104,7 +104,7 @@ export function ProductBento({ region }: { region: Region }) {
                 ["Manager", c],
                 ["Joined", "Mar 2022"],
               ].map(([k, v]) => (
-                <div key={k} className="rounded-2xl bg-white p-3">
+                <div key={k} className="rounded-xl bg-white p-3">
                   <div className="text-xs text-ink/45">{k}</div>
                   <div className="mt-0.5 font-medium">{v}</div>
                 </div>
@@ -116,7 +116,7 @@ export function ProductBento({ region }: { region: Region }) {
                 ["Laptop · MacBook Air", "Assigned", false],
                 ["Annual leave", "18.5 days left", false],
               ].map(([k, v, warn]) => (
-                <li key={k as string} className="flex items-center justify-between rounded-2xl bg-white px-3.5 py-3">
+                <li key={k as string} className="flex items-center justify-between rounded-xl bg-white px-3.5 py-3">
                   {k}
                   <span className={`rounded-full px-2.5 py-0.5 text-xs ${warn ? "bg-ink text-white" : "bg-brand-50 text-brand-deep"}`}>{v}</span>
                 </li>
@@ -153,7 +153,7 @@ export function ProductBento({ region }: { region: Region }) {
         </Card>
 
         {/* Stat */}
-        <div data-reveal className="relative overflow-hidden rounded-[clamp(22px,2.2vw,34px)] bg-brand p-6 text-white md:col-span-3 lg:col-span-3 lg:p-8">
+        <div data-reveal className="relative overflow-hidden rounded-[clamp(16px,1.4vw,22px)] bg-brand p-6 text-white md:col-span-3 lg:col-span-3 lg:p-8">
           <div className="relative z-10 mono-label text-white/70">HR community</div>
           <div className="mt-3 text-[clamp(2.5rem,3.7vw,4rem)] leading-none font-semibold tracking-[-0.045em]">5,000+</div>
           <p className="mt-2 max-w-[14rem] text-white/80">HR professionals shaping what we build next.</p>
@@ -164,7 +164,7 @@ export function ProductBento({ region }: { region: Region }) {
         <Card slug="ai-recruitment" region={region} className="md:col-span-3 lg:col-span-4">
           <ul className="mt-6 space-y-2">
             {[b, d, c].map((n, i) => (
-              <li key={n} className="flex items-center gap-3 rounded-2xl bg-paper px-3 py-2.5 text-sm">
+              <li key={n} className="flex items-center gap-3 rounded-xl bg-paper px-3 py-2.5 text-sm">
                 <Avatar name={n} hue={i + 1} className="h-8 w-8 text-[10px]" />
                 <span className="flex-1 font-medium">{n}</span>
                 <span className="w-24">
